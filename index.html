@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>[hidden]{display:none!important}html,body{margin:0}img{max-width:100%}</style>
+<title>La Villa de Zaham</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : écran d'accueil, intro avec voix, défilé flash des parrains, puis billet denim à surpiqûres dorées (clin d'œil au dress code jean). Look unique, volontairement nocturne. */
+:root{
+  --night:#0c0716;
+  --denim:#1c3b69;
+  --denim-deep:#112642;
+  --gold:#ffc53d;
+  --pink:#ff2d87;
+  --cream:#fff6e4;
+  --muted:#b9aecb;
+  --display:'Anton','Impact','Arial Narrow',sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night)}
+body{color:var(--cream);font-family:var(--body);font-size:16px;line-height:1.5;overflow-x:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.beams{position:fixed;inset:-40%;pointer-events:none;z-index:0;opacity:.6;
+  background:conic-gradient(from 0deg at 50% 70%,transparent 0 30deg,rgba(255,45,135,.38) 42deg,transparent 56deg 120deg,rgba(255,197,61,.30) 134deg,transparent 148deg 210deg,rgba(80,140,255,.28) 224deg,transparent 238deg 360deg);
+  animation:sweep 9s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+main{position:relative;z-index:1}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+#flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.scene{min-height:100svh;display:grid;place-items:center;text-align:center;padding-block:4rem 7rem}
+.inner{display:grid;gap:1rem;justify-items:center;width:100%;max-width:640px;min-width:0}
+.eyebrow{margin:0;font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.title{margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.01em;
+  font-size:clamp(3.4rem,17vw,8.5rem);color:var(--gold);text-shadow:0 0 28px rgba(255,45,135,.65),0 4px 0 #8a2b00;text-wrap:balance}
+.tag{margin:0;font-size:1.1rem;color:var(--cream);text-wrap:balance}
+.cta{margin-top:.8rem;font:700 1.05rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--night);background:var(--gold);
+  border:0;border-radius:999px;padding:1rem 2rem;cursor:pointer;box-shadow:0 0 0 0 rgba(255,197,61,.7);animation:pulse 1.8s infinite}
+.cta:hover{background:#ffd66b}
+.cta:focus-visible,.float:focus-visible,.ghost:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@keyframes pulse{70%{box-shadow:0 0 0 18px rgba(255,197,61,0)}100%{box-shadow:0 0 0 0 rgba(255,197,61,0)}}
+.hint{margin:0;color:var(--muted);font-size:.9rem}
+.strobe{animation:strobe 1.6s steps(1) infinite}
+@keyframes strobe{0%{filter:brightness(1)}8%{filter:brightness(2.2)}16%{filter:brightness(1)}50%{filter:brightness(1)}58%{filter:brightness(1.8)}66%{filter:brightness(1)}}
+.sub{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:5;text-align:center;
+  padding:1.2rem max(20px,env(safe-area-inset-right,0px)) calc(1.4rem + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));
+  font-size:clamp(1.05rem,4.2vw,1.5rem);font-weight:500;text-wrap:balance;min-height:5.5rem;
+  background:linear-gradient(to top,rgba(12,7,22,.92),rgba(12,7,22,0))}
+.sub.in{animation:rise .4s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.name{margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1;font-size:clamp(2.6rem,13vw,6.4rem);text-wrap:balance;overflow-wrap:anywhere}
+.name.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.55) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+.count{margin:0;color:var(--muted);letter-spacing:.2em;font-size:.85rem;font-variant-numeric:tabular-nums}
+.grid{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.grid li{font-weight:700;font-size:1rem;padding:.5rem .95rem;border-radius:999px;border:1.5px solid var(--gold);color:var(--cream);background:rgba(28,59,105,.55);animation:rise .5s both}
+.float{position:fixed;z-index:20;font:700 .8rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--cream);background:rgba(12,7,22,.7);
+  border:1.5px solid rgba(255,246,228,.4);border-radius:999px;padding:.55rem 1rem;cursor:pointer}
+#sound{top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}
+#skip{top:calc(12px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px))}
+.ticket-scene{padding-block:4.5rem 3rem;display:grid;justify-items:center;gap:1.4rem}
+.ticket{width:100%;max-width:460px;min-width:0;border-radius:20px;padding:1.6rem 1.5rem;position:relative;
+  background:linear-gradient(165deg,var(--denim),var(--denim-deep));box-shadow:0 20px 60px rgba(0,0,0,.55);animation:rise .8s ease-out}
+.ticket::before{content:"";position:absolute;inset:9px;border:2px dashed var(--gold);border-radius:14px;pointer-events:none;opacity:.85}
+.t-head{display:flex;gap:1rem;align-items:center}
+.t-head svg{flex:none;width:68px;height:68px}
+.t-head h2{margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:2.2rem;line-height:.95;color:var(--gold)}
+.t-head p{margin:.25rem 0 0;font-size:.85rem;color:var(--muted)}
+.perf{border-top:2px dashed rgba(255,246,228,.35);margin:1.3rem -1.5rem;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--night)}
+.perf::before{left:-11px}.perf::after{right:-11px}
+.date{font-family:var(--display);text-transform:uppercase;font-size:clamp(2.4rem,11vw,3.3rem);line-height:1;margin:0;color:var(--cream)}
+.countdown{margin:.2rem 0 0;color:var(--gold);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.row{display:grid;gap:.15rem;margin-top:1rem}
+.label{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.val{font-size:1.05rem;font-weight:500;text-wrap:balance}
+.rule{margin-top:1.1rem;border:2px solid var(--pink);border-radius:14px;padding:1rem;background:rgba(255,45,135,.12)}
+.rule .big{font-family:var(--display);font-size:2rem;line-height:1;margin:.3rem 0;color:var(--cream)}
+.rule p{margin:0}
+.contact{margin-top:1rem;font-size:1.15rem;font-weight:700;letter-spacing:.04em;user-select:all}
+.slogan{margin:1.2rem 0 0;text-align:center;font-style:italic;color:var(--muted);font-size:.95rem}
+.ghost{font:700 .85rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--cream);background:transparent;border:1.5px solid rgba(255,246,228,.4);border-radius:999px;padding:.7rem 1.3rem;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.beams,.strobe,.cta{animation:none}#flash.go{animation:none}.name.pop,.ticket,.grid li,.sub.in{animation:none}}
+</style>
+
+</head>
+<body>
+<div class="beams" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+
+<main>
+  <section id="start" class="scene">
+    <div class="inner">
+      <p class="eyebrow">Tu es invité(e)</p>
+      <h1 class="title strobe">La Villa<br>de Zaham</h1>
+      <p class="tag">À la Villa, tout le monde a un secret.</p>
+      <button id="enter" class="cta" type="button">Entrer dans la villa</button>
+      <p class="hint">Mets le son pour vivre l'expérience.</p>
+    </div>
+  </section>
+
+  <section id="stage" hidden>
+    <div id="intro" class="scene" hidden>
+      <div class="inner">
+        <p class="eyebrow">18 décembre 2026</p>
+        <h2 class="title strobe">La Villa<br>de Zaham</h2>
+        <p class="tag">Une villa. Des secrets. Une nuit.</p>
+      </div>
+    </div>
+    <div id="parrains" class="scene" hidden>
+      <div class="inner">
+        <p class="eyebrow">Vos parrains</p>
+        <div id="bigWrap" class="inner">
+          <p id="name" class="name"></p>
+          <p id="count" class="count"></p>
+        </div>
+        <div id="gridWrap" hidden>
+          <ul id="grid" class="grid"></ul>
+        </div>
+      </div>
+    </div>
+    <p id="sub" class="sub" aria-live="polite"></p>
+    <button id="skip" class="float" type="button">Passer</button>
+  </section>
+
+  <section id="ticketScene" class="ticket-scene" hidden>
+    <article class="ticket" aria-label="Billet d'invitation">
+      <div class="t-head">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="37" fill="#112642" stroke="#ffc53d" stroke-width="3"/>
+          <circle cx="40" cy="40" r="31" fill="none" stroke="#ffc53d" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <path d="M18 42 L40 22 L62 42 V60 H18 Z" fill="none" stroke="#fff6e4" stroke-width="2.5" stroke-linejoin="round"/>
+          <text x="40" y="55" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="17" fill="#ffc53d">LVZ</text>
+        </svg>
+        <div>
+          <h2>La Villa<br>de Zaham</h2>
+          <p>Billet d'invitation</p>
+        </div>
+      </div>
+      <div class="perf"></div>
+      <p class="date">18 décembre 2026</p>
+      <p id="countdown" class="countdown"></p>
+      <div class="row"><span class="label">Lieu</span><span class="val">Envoyé en inbox</span></div>
+      <div class="row"><span class="label">Dress code</span><span class="val">Jean oversize + t-shirt avec l'insigne de la Villa</span></div>
+      <div class="rule">
+        <span class="label">Condition</span>
+        <p>Mesdemoiselles, le t-shirt officiel de la Villa est obligatoire.</p>
+        <p class="big">2 500 FCFA</p>
+        <p>À déposer au plus tard le 7 décembre.</p>
+      </div>
+      <div class="perf"></div>
+      <div class="row"><span class="label">Réservation WhatsApp</span><span class="contact">+237 640 798 029</span><span class="val">À partir de 15h</span></div>
+      <p class="slogan">À la Villa, tout le monde a un secret.</p>
+    </article>
+    <button id="replay" class="ghost" type="button">Revoir l'intro</button>
+  </section>
+</main>
+
+<button id="sound" class="float" type="button" hidden>Son : oui</button>
+
+<script>
+(function(){
+  // Fichiers audio facultatifs : mettre le nom des fichiers ElevenLabs / de la musique ici une fois ajoutés à la page.
+  var VOICE_A_SRC="voice-a.mp3", VOICE_B_SRC="voice-b.mp3", MUSIC_SRC="music.mp3";
+
+  var LINES_A=[
+    "Mesdames, messieurs, bienvenue dans LA VILLA DE ZAHAM !",
+    "Le 18 décembre 2026, une seule nuit, une seule villa, et une ambiance dont tout le monde va parler.",
+    "Ici, on entre en jean oversize et on repart avec des souvenirs. Les lumières, la musique, le son qui fait trembler les murs : tout est prêt.",
+    "Mais à la Villa, personne ne vient sans ses parrains. Faites du bruit pour eux !"
+  ];
+  var LINES_B=[
+    "Voilà, la Villa t'ouvre ses portes. Ton billet est prêt.",
+    "Dress code : jean oversize et t-shirt de la Villa. Mesdemoiselles, le t-shirt est obligatoire : deux mille cinq cents francs, à déposer au plus tard le 7 décembre.",
+    "Le lieu t'est envoyé en inbox. Confirme ta présence et prépare-toi : à la Villa de Zaham, tout le monde a un secret, et personne ne va dormir."
+  ];
+  var PARRAINS=["James Eto'o","Khalifa le Bamoun de Luxe","Macron la France","Azize le Mexicain","Chris Lexus","Monsieur Guillaume Essogo","Leila Ekambi","Zambo Anguissa","Président Gachou","Francky Buca","Claude Buca","Président Djamal","Joelle Kameni","Victor Afila","Junior Engoulou","Nouk premier"];
+  var COLORS=["#ffc53d","#ff2d87","#fff6e4"];
+
+  function $(s){return document.querySelector(s);}
+  var startEl=$("#start"),stageEl=$("#stage"),introEl=$("#intro"),parrEl=$("#parrains"),ticketEl=$("#ticketScene"),
+      subEl=$("#sub"),flashEl=$("#flash"),nameEl=$("#name"),countEl=$("#count"),gridEl=$("#grid"),
+      bigWrap=$("#bigWrap"),gridWrap=$("#gridWrap"),soundBtn=$("#sound");
+
+  var runId=0,muted=false,ctx=null,master=null,timer=null,step=0,nextT=0,noiseBuf=null,music=null,voice=null;
+  var CANCEL={};
+
+  function wait(ms,id){return new Promise(function(r){setTimeout(r,ms);}).then(function(){if(id!==runId)throw CANCEL;});}
+  function flash(){flashEl.classList.remove("go");void flashEl.offsetWidth;flashEl.classList.add("go");}
+  function show(which){
+    stageEl.hidden=(which==="ticket");
+    introEl.hidden=(which!=="intro");
+    parrEl.hidden=(which!=="parrains");
+    ticketEl.hidden=(which!=="ticket");
+  }
+
+  /* Musique de fête synthétisée (rythme afro, 104 BPM), utilisée tant qu'aucun fichier de musique n'est ajouté */
+  function mkNoise(){var b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b;}
+  function env(g,t,a,d,peak){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);}
+  function kick(t){var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);env(g,t,.005,.28,1);o.connect(g);g.connect(master);o.start(t);o.stop(t+.35);}
+  function noise(t,dur,type,freq,peak){var s=ctx.createBufferSource();s.buffer=noiseBuf;var f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;var g=ctx.createGain();env(g,t,.003,dur,peak);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.05);}
+  function bass(t,hz){var o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type="sawtooth";o.frequency.value=hz;f.type="lowpass";f.frequency.value=380;env(g,t,.01,.22,.5);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.3);}
+  var BASS=[55,55,65.41,49];
+  function tick(s,t,bar){
+    if(s===0||s===6||s===10||(s===14&&bar%2)) kick(t);
+    if(s===4||s===12) noise(t,.12,"bandpass",1800,.5);
+    if(s%2===0) noise(t,.04,"highpass",7000,s%4===2?.25:.14);
+    if(s===0||s===3||s===7||s===10||s===14) bass(t,BASS[bar%4]*((s===7||s===14)?2:1));
+  }
+  function sched(){
+    while(nextT<ctx.currentTime+.15){
+      tick(step%16,nextT,Math.floor(step/16));
+      nextT+=60/104/4;step++;
+    }
+  }
+  /* Musique : le morceau s'écoule en fond sonore pendant l'audio A (sans boucle), puis repart à 44 s jusqu'à la fin.
+     Fond sonore (LOW) sous l'audio B, volume poussé (HIGH) ensuite. Rythme synthétisé en secours si le fichier ne charge pas. */
+  var LOW=.22,HIGH=1,MAIN_START=44,LOOP_END=10;
+  var muteG=null,musicBuf=null,bedSrc=null,mainSrc=null,synthOn=false;
+  function ensureCtx(){
+    if(ctx)return true;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return false;
+    ctx=new AC();
+    muteG=ctx.createGain();muteG.gain.value=muted?0:1;muteG.connect(ctx.destination);
+    master=ctx.createGain();master.gain.value=.14;master.connect(muteG);
+    return true;
+  }
+  async function loadMusic(){
+    try{
+      var r=await fetch(MUSIC_SRC);var ab=await r.arrayBuffer();
+      musicBuf=await new Promise(function(ok,ko){ctx.decodeAudioData(ab,ok,ko);});
+    }catch(e){musicBuf=null;}
+  }
+  function startSrc(loop,offset,gain){
+    var s=ctx.createBufferSource();s.buffer=musicBuf;
+    var g=ctx.createGain();g.gain.value=0.0001;
+    if(loop){s.loop=true;s.loopStart=0;s.loopEnd=LOOP_END;}
+    s.connect(g);g.connect(muteG);s.start(0,offset);
+    g.gain.setTargetAtTime(gain,ctx.currentTime,.12);
+    return {s:s,g:g};
+  }
+  function endSrc(o,sec){
+    if(!o)return;
+    o.g.gain.setTargetAtTime(0.0001,ctx.currentTime,sec/3);
+    try{o.s.stop(ctx.currentTime+sec+.2);}catch(e){}
+  }
+  function stopMusic(){endSrc(bedSrc,.2);endSrc(mainSrc,.2);bedSrc=null;mainSrc=null;}
+  async function startBeat(id){
+    stopMusic();
+    if(!ensureCtx())return;
+    if(ctx.state==="suspended")ctx.resume();
+    if(!musicBuf)await loadMusic();
+    if(id!==runId)return;
+    if(musicBuf){bedSrc=startSrc(false,0,LOW);}
+    else if(!timer){noiseBuf=mkNoise();nextT=ctx.currentTime+.05;step=0;timer=setInterval(sched,40);synthOn=true;master.gain.value=.14;}
+  }
+  function playMain(){
+    if(!ctx)return;
+    endSrc(bedSrc,.15);bedSrc=null;
+    if(musicBuf){endSrc(mainSrc,.1);mainSrc=startSrc(false,MAIN_START,HIGH);}
+    else if(synthOn){master.gain.setTargetAtTime(.6,ctx.currentTime,.1);}
+  }
+  /* duck(true) = fond sonore sous la voix ; duck(false) = volume poussé */
+  function duck(low){
+    if(!ctx)return;
+    if(mainSrc)mainSrc.g.gain.setTargetAtTime(low?LOW:HIGH,ctx.currentTime,.25);
+    if(synthOn)master.gain.setTargetAtTime(low?.14:.6,ctx.currentTime,.25);
+  }
+  function setMuted(m){
+    muted=m;soundBtn.textContent=m?"Son : non":"Son : oui";
+    if(muteG&&ctx)muteG.gain.setTargetAtTime(m?0:1,ctx.currentTime,.05);
+    if(voice)voice.muted=m;
+  }
+  function stopVoice(){if(voice){try{voice.pause();}catch(e){}voice=null;}}
+
+  /* Voix : joue le fichier audio s'il existe, sinon affiche les sous-titres au rythme d'une lecture */
+  function words(t){return t.split(/\s+/).length;}
+  function showLine(t){subEl.textContent=t;subEl.classList.remove("in");void subEl.offsetWidth;subEl.classList.add("in");}
+  async function say(lines,src,id){
+    var total=lines.reduce(function(a,l){return a+words(l);},0);
+    var dur=0;
+    if(src){
+      try{
+        voice=new Audio(src);voice.muted=muted;
+        await voice.play();
+        dur=(isFinite(voice.duration)&&voice.duration>0)?voice.duration*1000:0;
+      }catch(e){voice=null;}
+    }
+    for(var i=0;i<lines.length;i++){
+      showLine(lines[i]);
+      var ms=dur?dur*words(lines[i])/total:words(lines[i])*380+900;
+      await wait(ms,id);
+    }
+    if(voice&&!voice.ended){
+      var v=voice;
+      await Promise.race([new Promise(function(r){v.addEventListener("ended",r);}),new Promise(function(r){setTimeout(r,2500);})]);
+      if(id!==runId)throw CANCEL;
+    }
+    stopVoice();
+  }
+
+  async function run(){
+    var id=++runId;
+    stopVoice();
+    try{
+      show("intro");subEl.textContent="";
+      await startBeat(id);
+      await wait(700,id);
+      await say(LINES_A,VOICE_A_SRC,id);
+      playMain();
+      subEl.textContent="";
+      show("parrains");bigWrap.hidden=false;gridWrap.hidden=true;
+      for(var i=0;i<PARRAINS.length;i++){
+        nameEl.textContent=PARRAINS[i];
+        nameEl.style.color=COLORS[i%3];
+        nameEl.style.textShadow="0 0 26px "+COLORS[i%3]+"99";
+        nameEl.classList.remove("pop");void nameEl.offsetWidth;nameEl.classList.add("pop");
+        countEl.textContent=(i+1)+" / "+PARRAINS.length;
+        flash();
+        await wait(1250,id);
+      }
+      bigWrap.hidden=true;gridWrap.hidden=false;flash();
+      await wait(1500,id);
+      duck(true);
+      await say(LINES_B,VOICE_B_SRC,id);
+      duck(false);
+      await wait(1500,id);
+      showTicket();
+    }catch(e){if(e!==CANCEL)console.error(e);}
+  }
+  function showTicket(){
+    stopVoice();
+    if(ctx){if(!mainSrc)playMain();else duck(false);}
+    show("ticket");flash();window.scrollTo(0,0);
+  }
+
+  PARRAINS.forEach(function(n,i){
+    var li=document.createElement("li");li.textContent=n;li.style.animationDelay=(i*0.06)+"s";gridEl.appendChild(li);
+  });
+  try{
+    var d=Math.round((new Date(2026,11,18)-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5);
+    var c=$("#countdown");
+    if(d>1)c.textContent="Dans "+d+" jours";else if(d===1)c.textContent="C'est demain";else if(d===0)c.textContent="C'est ce soir";
+  }catch(e){}
+
+  $("#enter").addEventListener("click",function(){
+    startEl.hidden=true;soundBtn.hidden=false;run();
+  });
+  $("#skip").addEventListener("click",function(){runId++;showTicket();});
+  $("#replay").addEventListener("click",function(){run();});
+  soundBtn.addEventListener("click",function(){setMuted(!muted);});
+})();
+</script>
+</body>
+</html>
