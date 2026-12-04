@@ -232,11 +232,38 @@ main{position:relative;z-index:1}
     master=ctx.createGain();master.gain.value=.14;master.connect(muteG);
     return true;
   }
-  async function loadMusic(){
+  /* iPhone : le son doit être débloqué pendant le tap, ignorer le bouton silence, et la voix passe par le même circuit que la musique */
+  var rawCache={},voiceBufs={},voiceNode=null;
+  function prefetch(){
+    [MUSIC_SRC,VOICE_A_SRC,VOICE_B_SRC].forEach(function(u){
+      rawCache[u]=fetch(u).then(function(r){return r.ok?r.arrayBuffer():null;}).catch(function(){return null;});
+    });
+  }
+  function decode(u){
+    var p=rawCache[u]||(rawCache[u]=fetch(u).then(function(r){return r.ok?r.arrayBuffer():null;}).catch(function(){return null;}));
+    return p.then(function(ab){
+      if(!ab)return null;
+      return new Promise(function(ok){
+        try{ctx.decodeAudioData(ab.slice(0),function(b){ok(b);},function(){ok(null);});}catch(e){ok(null);}
+      });
+    });
+  }
+  async function loadAll(){
+    var r=await Promise.all([musicBuf?musicBuf:decode(MUSIC_SRC),voiceBufs.a?voiceBufs.a:decode(VOICE_A_SRC),voiceBufs.b?voiceBufs.b:decode(VOICE_B_SRC)]);
+    musicBuf=r[0];voiceBufs.a=r[1];voiceBufs.b=r[2];
+  }
+  function unlockAudio(){
+    try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
     try{
-      var r=await fetch(MUSIC_SRC);var ab=await r.arrayBuffer();
-      musicBuf=await new Promise(function(ok,ko){ctx.decodeAudioData(ab,ok,ko);});
-    }catch(e){musicBuf=null;}
+      var a=new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=");
+      a.play().catch(function(){});
+    }catch(e){}
+    try{
+      if(ctx){
+        if(ctx.state!=="running")ctx.resume();
+        var b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0);
+      }
+    }catch(e){}
   }
   function startSrc(loop,offset,gain){
     var s=ctx.createBufferSource();s.buffer=musicBuf;
@@ -255,8 +282,10 @@ main{position:relative;z-index:1}
   async function startBeat(id){
     stopMusic();
     if(!ensureCtx())return;
-    if(ctx.state==="suspended")ctx.resume();
-    if(!musicBuf)await loadMusic();
+    if(ctx.state!=="running")ctx.resume();
+    subEl.textContent="Chargement du son…";
+    await loadAll();
+    subEl.textContent="";
     if(id!==runId)return;
     if(musicBuf){bedSrc=startSrc(false,0,LOW);}
     else if(!timer){noiseBuf=mkNoise();nextT=ctx.currentTime+.05;step=0;timer=setInterval(sched,40);synthOn=true;master.gain.value=.14;}
@@ -276,31 +305,30 @@ main{position:relative;z-index:1}
   function setMuted(m){
     muted=m;soundBtn.textContent=m?"Son : non":"Son : oui";
     if(muteG&&ctx)muteG.gain.setTargetAtTime(m?0:1,ctx.currentTime,.05);
-    if(voice)voice.muted=m;
   }
-  function stopVoice(){if(voice){try{voice.pause();}catch(e){}voice=null;}}
+  function stopVoice(){if(voiceNode){try{voiceNode.onended=null;voiceNode.stop();}catch(e){}voiceNode=null;}}
 
   /* Voix : joue le fichier audio s'il existe, sinon affiche les sous-titres au rythme d'une lecture */
   function words(t){return t.split(/\s+/).length;}
   function showLine(t){subEl.textContent=t;subEl.classList.remove("in");void subEl.offsetWidth;subEl.classList.add("in");}
-  async function say(lines,src,id){
+  async function say(lines,key,id){
     var total=lines.reduce(function(a,l){return a+words(l);},0);
-    var dur=0;
-    if(src){
+    var dur=0,endP=null,buf=voiceBufs[key];
+    stopVoice();
+    if(buf&&ctx){
       try{
-        voice=new Audio(src);voice.muted=muted;
-        await voice.play();
-        dur=(isFinite(voice.duration)&&voice.duration>0)?voice.duration*1000:0;
-      }catch(e){voice=null;}
+        var node=ctx.createBufferSource();node.buffer=buf;node.connect(muteG);
+        endP=new Promise(function(r){node.onended=r;});
+        node.start(0);voiceNode=node;dur=buf.duration*1000;
+      }catch(e){voiceNode=null;endP=null;dur=0;}
     }
     for(var i=0;i<lines.length;i++){
       showLine(lines[i]);
       var ms=dur?dur*words(lines[i])/total:words(lines[i])*380+900;
       await wait(ms,id);
     }
-    if(voice&&!voice.ended){
-      var v=voice;
-      await Promise.race([new Promise(function(r){v.addEventListener("ended",r);}),new Promise(function(r){setTimeout(r,2500);})]);
+    if(endP){
+      await Promise.race([endP,new Promise(function(r){setTimeout(r,2500);})]);
       if(id!==runId)throw CANCEL;
     }
     stopVoice();
@@ -313,7 +341,7 @@ main{position:relative;z-index:1}
       show("intro");subEl.textContent="";
       await startBeat(id);
       await wait(700,id);
-      await say(LINES_A,VOICE_A_SRC,id);
+      await say(LINES_A,"a",id);
       playMain();
       subEl.textContent="";
       show("parrains");bigWrap.hidden=false;gridWrap.hidden=true;
@@ -329,7 +357,7 @@ main{position:relative;z-index:1}
       bigWrap.hidden=true;gridWrap.hidden=false;flash();
       await wait(1500,id);
       duck(true);
-      await say(LINES_B,VOICE_B_SRC,id);
+      await say(LINES_B,"b",id);
       duck(false);
       await wait(1500,id);
       showTicket();
@@ -350,11 +378,16 @@ main{position:relative;z-index:1}
     if(d>1)c.textContent="Dans "+d+" jours";else if(d===1)c.textContent="C'est demain";else if(d===0)c.textContent="C'est ce soir";
   }catch(e){}
 
+  prefetch();
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden&&ctx&&ctx.state!=="running"){try{ctx.resume();}catch(e){}}
+  });
   $("#enter").addEventListener("click",function(){
+    ensureCtx();unlockAudio();
     startEl.hidden=true;soundBtn.hidden=false;run();
   });
   $("#skip").addEventListener("click",function(){runId++;showTicket();});
-  $("#replay").addEventListener("click",function(){run();});
+  $("#replay").addEventListener("click",function(){ensureCtx();unlockAudio();run();});
   soundBtn.addEventListener("click",function(){setMuted(!muted);});
 })();
 </script>
